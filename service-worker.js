@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bl-digital-v3-cache';
+const CACHE_NAME = 'bl-digital-v4-cache';
 
 const FILES_TO_CACHE = [
   './',
