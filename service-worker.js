@@ -1,9 +1,10 @@
-const CACHE_NAME = 'bl-digital-v1-cache';
+const CACHE_NAME = 'bl-digital-v2-cache';
 
 const FILES_TO_CACHE = [
   './',
   './bl-digital-v1.html',
-  './manifest.json'
+  './manifest.json',
+  './bl-modules.js'
 ];
 
 self.addEventListener('install', event => {
