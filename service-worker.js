@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bl-digital-v2-cache';
+const CACHE_NAME = 'bl-digital-v3-cache';
 
 const FILES_TO_CACHE = [
   './',
@@ -20,7 +20,7 @@ self.addEventListener('activate', event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key => key.startsWith('bl-digital-') && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
     ).then(() => self.clients.claim())
