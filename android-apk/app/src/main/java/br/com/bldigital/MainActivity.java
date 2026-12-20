@@ -8,24 +8,32 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.view.WindowManager;
+import androidx.webkit.WebViewAssetLoader;
 
 public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private static final int FILE_CHOOSER = 1001;
-    private static final int CAMERA_PERMISSION = 1002;
+    private WebViewAssetLoader assetLoader;
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        assetLoader = new WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+            .build();
         webView = new WebView(this);
         setContentView(webView);
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(true);
+        s.setAllowFileAccess(false);
         s.setAllowContentAccess(true);
-        s.setMediaPlaybackRequiresUserGesture(true);
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> {
@@ -33,7 +41,7 @@ public class MainActivity extends Activity {
                         request.grant(request.getResources());
                     } else {
                         request.deny();
-                        requestPermissions(new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION);
+                        requestPermissions(new String[]{Manifest.permission.CAMERA}, 1002);
                     }
                 });
             }
@@ -44,8 +52,7 @@ public class MainActivity extends Activity {
                 catch (Exception e) { fileCallback = null; return false; }
             }
         });
-        webView.setWebViewClient(new WebViewClient());
-        webView.loadUrl("file:///android_asset/bl-digital-v1.html");
+        webView.loadUrl("https://appassets.androidplatform.net/assets/bl-digital-v1.html");
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
